@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.Toast
 
 class BubblesActivity : Activity() {
@@ -32,6 +33,20 @@ class BubblesActivity : Activity() {
             t.ellipsize = android.text.TextUtils.TruncateAt.END
             col.addView(t)
             head.addView(col, LinearLayout.LayoutParams(0, Ui.WRAP, 1f))
+            fun dim(on: Boolean) {
+                val a = if (on) 1f else 0.4f
+                dot.alpha = a
+                col.alpha = a
+            }
+            dim(b.enabled)
+            val sw = Switch(this)
+            sw.isChecked = b.enabled
+            sw.setOnCheckedChangeListener { _, on ->
+                b.enabled = on
+                setEnabled(b.id, on)
+                dim(on)
+            }
+            head.addView(sw)
             card.addView(head)
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             row.addView(Ui.btn(this, "Ubah", Ui.FIELD, Ui.PRIMARY) { edit(b) }, LinearLayout.LayoutParams(0, Ui.WRAP, 1f))
@@ -94,8 +109,19 @@ class BubblesActivity : Activity() {
             }.show()
     }
 
+    private fun setEnabled(id: Long, on: Boolean) {
+        val list = Store.bubbles(this)
+        list.firstOrNull { it.id == id }?.enabled = on
+        Store.saveBubbles(this, list)
+        refreshOverlay()
+    }
+
     private fun changed() {
-        if (Store.bool(this, "visible", false) && android.provider.Settings.canDrawOverlays(this)) BubbleService.start(this)
+        refreshOverlay()
         build()
+    }
+
+    private fun refreshOverlay() {
+        if (Store.bool(this, "visible", false) && android.provider.Settings.canDrawOverlays(this)) BubbleService.start(this)
     }
 }

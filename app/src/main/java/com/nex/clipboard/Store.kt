@@ -5,7 +5,7 @@ import android.provider.Settings
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class BubbleItem(val id: Long, var name: String, var text: String, var color: Int)
+data class BubbleItem(val id: Long, var name: String, var text: String, var color: Int, var enabled: Boolean = true)
 
 object Store {
     val COLORS = intArrayOf(
@@ -44,16 +44,19 @@ object Store {
         val a = JSONArray(s)
         for (i in 0 until a.length()) {
             val o = a.getJSONObject(i)
-            list.add(BubbleItem(o.getLong("id"), o.getString("name"), o.getString("text"), o.getInt("color")))
+            list.add(BubbleItem(o.getLong("id"), o.getString("name"), o.getString("text"), o.getInt("color"), o.optBoolean("enabled", true)))
         }
         return list
     }
 
     fun saveBubbles(c: Context, l: List<BubbleItem>) {
         val a = JSONArray()
-        for (b in l) a.put(JSONObject().put("id", b.id).put("name", b.name).put("text", b.text).put("color", b.color))
+        for (b in l) a.put(JSONObject().put("id", b.id).put("name", b.name).put("text", b.text).put("color", b.color).put("enabled", b.enabled))
         p(c).edit().putString("bubbles", a.toString()).apply()
     }
+
+    /** Hanya bubble yang diaktifkan pengguna. */
+    fun activeBubbles(c: Context): List<BubbleItem> = bubbles(c).filter { it.enabled }
 
     fun selected(c: Context): MutableSet<Long> =
         str(c, "sel", "").split(",").filter { it.isNotBlank() }.map { it.toLong() }.toMutableSet()

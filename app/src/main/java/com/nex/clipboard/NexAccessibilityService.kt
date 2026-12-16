@@ -151,7 +151,7 @@ class NexAccessibilityService : AccessibilityService() {
     }
 
     private fun pickText(): String? {
-        val all = Store.bubbles(this)
+        val all = Store.activeBubbles(this)
         if (Store.str(this, "mode", "same") == "same") {
             val id = Store.lng(this, "same_id", 0L)
             return (all.firstOrNull { it.id == id } ?: all.firstOrNull())?.text

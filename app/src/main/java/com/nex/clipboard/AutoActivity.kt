@@ -110,7 +110,7 @@ class AutoActivity : Activity() {
 
     private fun rebuildList() {
         box.removeAllViews()
-        val all = Store.bubbles(this)
+        val all = Store.activeBubbles(this)
         if (mode == "same") {
             val g = RadioGroup(this)
             for (b in all) {
@@ -118,7 +118,7 @@ class AutoActivity : Activity() {
                 g.addView(rb)
                 if (b.id == sameId) rb.isChecked = true
             }
-            if (sameId == 0L && all.isNotEmpty()) { sameId = all[0].id; (g.getChildAt(0) as RadioButton).isChecked = true }
+            if (all.isNotEmpty() && all.none { it.id == sameId }) { sameId = all[0].id; (g.getChildAt(0) as RadioButton).isChecked = true }
             g.setOnCheckedChangeListener { grp, id -> sameId = grp.findViewById<View>(id).tag as Long }
             box.addView(g)
         } else {
@@ -141,8 +141,8 @@ class AutoActivity : Activity() {
     private fun save(forEnable: Boolean): Boolean {
         val key = kw.text.toString().trim()
         if (forEnable && key.isEmpty()) { toast("Isi kata kunci dulu"); return false }
-        if (forEnable && mode == "diff" && selected.isEmpty()) { toast("Pilih minimal satu bubble"); return false }
-        if (forEnable && Store.bubbles(this).isEmpty()) { toast("Buat bubble teks dulu"); return false }
+        if (forEnable && mode == "diff" && Store.activeBubbles(this).none { it.id in selected }) { toast("Pilih minimal satu bubble"); return false }
+        if (forEnable && Store.activeBubbles(this).isEmpty()) { toast("Aktifkan atau buat bubble teks dulu"); return false }
         Store.put(this,
             "keyword" to key, "mode" to mode, "order" to order, "same_id" to sameId,
             "sel" to selected.joinToString(","),

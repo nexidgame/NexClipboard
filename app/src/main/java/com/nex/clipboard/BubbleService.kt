@@ -107,9 +107,11 @@ class BubbleService : Service() {
     private fun rebuild() {
         clear()
         val list = Store.bubbles(this)
+        var slot = 0
         for ((i, b) in list.withIndex()) {
+            if (!b.enabled) continue   // nomor tetap mengikuti urutan di Kelola Bubble
             val v = BubbleView(this, b.color, (i + 1).toString(), false)
-            addBubble(v, "p${b.id}", Ui.dp(this, 12), Ui.dp(this, 140 + i * 58)) {
+            addBubble(v, "p${b.id}", Ui.dp(this, 12), Ui.dp(this, 140 + slot++ * 58)) {
                 val s = NexAccessibilityService.instance
                 if (s == null) toast("Aktifkan izin aksesibilitas dulu")
                 else if (!s.pasteText(b.text)) toast("Tidak ada kolom teks yang aktif")
